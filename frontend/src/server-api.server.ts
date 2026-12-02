@@ -15,6 +15,7 @@ export class BackendResponseError extends Error {
 }
 
 const DEFAULT_RETRY_AFTER_SECONDS = '30'
+const BACKEND_TIMEOUT_MS = 10_000
 
 // A rate-limited or struggling backend is a temporary condition, not a server
 // bug: answer 429/503 with Retry-After so crawlers and CDNs back off instead of
@@ -43,7 +44,9 @@ export async function fetchBackend<T>(path: string, init?: RequestInit): Promise
   try {
     response = await fetch(`${INTERNAL_API_BASE_URL}${path}`, {
       ...init,
-      signal: init?.signal ?? AbortSignal.timeout(10_000),
+      // The caller's signal (request cancellation) must not replace the timeout:
+      // a hung backend would then hold the SSR render open with no limit.
+      signal: init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(BACKEND_TIMEOUT_MS)]) : AbortSignal.timeout(BACKEND_TIMEOUT_MS),
       headers: {
         Accept: 'application/json',
         ...init?.headers,
