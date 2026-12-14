@@ -1,7 +1,7 @@
 services:
   # --- 1. Database (PostgreSQL) ---
   db:
-    image: postgres:15-alpine@sha256:23799e521dee9265a8b388ecf3bc0f1eaa34b95be67f5a76af4f8f6adb44c720
+    image: postgres:15-alpine@sha256:d8b7ec839863b06e7767043b78fe457abac4a467d515669f33db72fa6a232f0d
     container_name: gamemetrix-db
     restart: always
     environment:
